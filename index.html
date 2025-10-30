@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT岗位求职记录系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>IT岗位求职记录系统</h1>
+            <div class="student-info">
+                <span>姓名：张勋奇</span>
+                <span>学号：20234398</span>
+            </div>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('list')">岗位列表</button>
+            <button class="tab-btn" onclick="showTab('add')">添加岗位</button>
+        </div>
+
+        <div class="tab-content" id="list">
+            <div class="filter-section">
+                <input type="text" id="search-input" placeholder="搜索企业或岗位..." oninput="filterJobs()">
+                <select id="salary-filter" onchange="filterJobs()">
+                    <option value="">薪资不限</option>
+                    <option value="10000">10K以下</option>
+                    <option value="15000">10K-15K</option>
+                    <option value="20000">15K-20K</option>
+                    <option value="30000">20K-30K</option>
+                    <option value="50000">30K以上</option>
+                </select>
+                <button onclick="clearFilters()">清空筛选</button>
+            </div>
+
+            <div class="jobs-container">
+                <table id="jobs-table">
+                    <thead>
+                        <tr>
+                            <th>序号</th>
+                            <th>企业名称</th>
+                            <th>岗位名称</th>
+                            <th>薪资</th>
+                            <th>工作地点</th>
+                            <th>发布时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="jobs-body">
+                        <!-- 岗位列表将通过JavaScript动态生成 -->
+                    </tbody>
+                </table>
+                <div id="empty-message" class="empty-message">暂无岗位数据</div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="add" style="display: none;">
+            <form id="job-form" onsubmit="return false;">
+                <div class="form-group">
+                    <label for="company-name">企业名称 *</label>
+                    <input type="text" id="company-name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="job-title">岗位名称 *</label>
+                    <input type="text" id="job-title" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="salary">薪资 (元/月) *</label>
+                    <input type="number" id="salary" required min="0">
+                </div>
+                
+                <div class="form-group">
+                    <label for="location">工作地点</label>
+                    <input type="text" id="location">
+                </div>
+                
+                <div class="form-group">
+                    <label for="requirements">具体要求</label>
+                    <textarea id="requirements" rows="4"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">岗位描述</label>
+                    <textarea id="description" rows="3"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="contact-info">联系方式</label>
+                    <input type="text" id="contact-info">
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" onclick="saveJob()">保存岗位</button>
+                    <button type="button" onclick="resetForm()">重置表单</button>
+                    <button type="button" onclick="showTab('list')">返回列表</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 编辑弹窗 -->
+    <div id="edit-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeEditModal()">&times;</span>
+            <h3>编辑岗位信息</h3>
+            <form id="edit-form" onsubmit="return false;">
+                <input type="hidden" id="edit-id">
+                
+                <div class="form-group">
+                    <label for="edit-company-name">企业名称 *</label>
+                    <input type="text" id="edit-company-name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit-job-title">岗位名称 *</label>
+                    <input type="text" id="edit-job-title" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit-salary">薪资 (元/月) *</label>
+                    <input type="number" id="edit-salary" required min="0">
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit-location">工作地点</label>
+                    <input type="text" id="edit-location">
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit-requirements">具体要求</label>
+                    <textarea id="edit-requirements" rows="4"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit-description">岗位描述</label>
+                    <textarea id="edit-description" rows="3"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit-contact-info">联系方式</label>
+                    <input type="text" id="edit-contact-info">
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" onclick="updateJob()">更新岗位</button>
+                    <button type="button" onclick="closeEditModal()">取消</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 详情弹窗 -->
+    <div id="detail-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeDetailModal()">&times;</span>
+            <h3>岗位详情</h3>
+            <div id="job-details" class="job-details">
+                <!-- 岗位详情将通过JavaScript动态生成 -->
+            </div>
+            <div class="form-actions">
+                <button onclick="closeDetailModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
